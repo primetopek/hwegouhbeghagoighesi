@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wave Gift</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="admin-functions.js"></script>
+    </head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <!-- Balance Section -->
+            <div class="balance-section">
+                <div class="balance">
+                    <img src="https://i.postimg.cc/3N3f5zhH/IMG-1243.png" style="width: 24px; height: 24px;" alt="Stars">
+                    <span class="balance-amount">0.00</span>
+                    <button class="add-balance" onclick="openTopUpModal()">+</button>
+                </div>
+                <div class="user-info" id="headerUserInfo">
+                    <img id="headerUserAvatar" src="https://i.postimg.cc/FHzrQQZD/IMG-1211.png" alt="Avatar" style="width: 20px; height: 20px; border-radius: 50%; margin-right: 8px;">
+                    <span id="headerUsername">@username</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Market Section -->
+            <div class="section" id="marketSection">
+                <div class="nft-grid" id="nftGrid">
+                    <!-- NFT items will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Activity Section -->
+            <div class="section" id="activitySection" style="display: none;">
+                <div class="activity-list" id="activityList">
+                    <!-- Activity items will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Inventory Section -->
+            <div class="section" id="inventorySection" style="display: none;">
+                <div class="inventory-grid" id="inventoryGrid">
+                    <!-- Inventory items will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Profile Section -->
+            <div class="section" id="profileSection" style="display: none;">
+                <div class="profile-panel">
+                    <!-- User Info Section -->
+                    <div class="profile-user-section">
+                        <div class="profile-user-info">
+                            <div class="profile-avatar">
+                                <img id="userAvatar" src="https://i.postimg.cc/FHzrQQZD/IMG-1211.png" alt="Avatar">
+                            </div>
+                            <div class="profile-username" id="profileUsername">@username</div>
+                        </div>
+
+                    </div>
+
+                    <!-- Stats Section -->
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalPurchases">0</div>
+                            <div class="stat-label">Куплено</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalSpent">0 <img src="https://i.postimg.cc/3N3f5zhH/IMG-1243.png" style="width: 14px; height: 14px;" alt="Stars"></div>
+                            <div class="stat-label">Общий объем трат</div>
+                        </div>
+                    </div>
+
+                    <!-- Social Links -->
+                    <div class="profile-social">
+                        <a href="https://t.me/WaveGiftNew" target="_blank" class="social-link" id="channelSocialLink">
+                            <div class="social-icon">
+                                <img src="https://i.postimg.cc/FRmRfP3B/IMG-1218.png" alt="Канал">
+                            </div>
+                            <div class="social-text">Канал</div>
+                        </a>
+                        <a href="https://t.me/WaveGiftNew" target="_blank" class="social-link" id="chatSocialLink">
+                            <div class="social-icon">
+                                <img src="https://i.postimg.cc/c4jfKSHk/IMG-1220.png" alt="Чат">
+                            </div>
+                            <div class="social-text">Чат</div>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Admin Panel Section -->
+            <div class="section" id="adminSection" style="display: none;">
+                <div class="admin-panel">
+                    <div class="admin-header">
+                        <h2>Админ панель</h2>
+                        <button class="admin-add-btn" onclick="openAddItemModal()">+ Добавить товар</button>
+                    </div>
+                    <div class="admin-tabs">
+                        <button class="admin-tab active" onclick="showAdminTab('items')">Товары</button>
+                        <button class="admin-tab" onclick="showAdminTab('payments')">Заявки на оплату</button>
+                        <button class="admin-tab" onclick="showAdminTab('broadcast')">Рассылка</button>
+                        <button class="admin-tab" onclick="showAdminTab('users')">Пользователи</button>
+                        <button class="admin-tab" onclick="showAdminTab('settings')">Настройки</button>
+                    </div>
+                    <div class="admin-content">
+                        <div class="admin-items" id="adminItems">
+                        </div>
+                        <div class="admin-payments" id="adminPayments" style="display: none;">
+                        </div>
+                        <div class="admin-broadcast" id="adminBroadcast" style="display: none;">
+                            <div class="broadcast-form">
+                                <h3>Рассылка сообщения всем пользователям</h3>
+                                <textarea id="broadcastMessage" placeholder="Введите текст сообщения для рассылки..." rows="6"></textarea>
+                                <div class="broadcast-actions">
+                                    <button class="admin-btn-primary" onclick="sendBroadcast()">Отправить рассылку</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="admin-users" id="adminUsers" style="display: none;">
+                            <div class="user-management">
+                                <h3>Управление пользователями</h3>
+                                <div class="ban-form">
+                                    <h4>Заблокировать пользователя</h4>
+                                    <input type="number" id="banUserId" placeholder="ID пользователя">
+                                    <input type="text" id="banReason" placeholder="Причина блокировки">
+                                    <button class="admin-btn-danger" onclick="banUser()">Заблокировать</button>
+                                </div>
+                                <div class="username-form">
+                                    <h4>Изменить username</h4>
+                                    <input type="text" id="oldUsername" placeholder="Старый username">
+                                    <input type="text" id="newUsername" placeholder="Новый username">
+                                    <button class="admin-btn-primary" onclick="updateUsername()">Обновить</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="admin-settings" id="adminSettings" style="display: none;">
+                            <div class="settings-form">
+                                <h3>Настройки приложения</h3>
+                                <div class="form-group">
+                                    <label>Ссылка на канал</label>
+                                    <input type="text" id="channelLink" placeholder="https://t.me/WaveGiftNew">
+                                </div>
+                                <div class="form-group">
+                                    <label>Ссылка на чат</label>
+                                    <input type="text" id="chatLink" placeholder="https://t.me/WaveGift_support">
+                                </div>
+                                <div class="form-group">
+                                    <label>Ссылка на группу</label>
+                                    <input type="text" id="groupLink" placeholder="https://t.me/WaveGift_support">
+                                </div>
+                                <div class="settings-actions">
+                                    <button class="admin-btn-primary" onclick="updateLinks()">Сохранить настройки</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav" id="bottomNav">
+            <div class="nav-item active">
+                <img class="nav-icon" src="https://i.postimg.cc/FHzrQQZD/IMG-1211.png" alt="Маркет">
+                <span class="nav-text">Маркет</span>
+            </div>
+            <div class="nav-item">
+                <img class="nav-icon" src="https://i.postimg.cc/vZnY88rt/IMG-1207.png" alt="Активность">
+                <span class="nav-text">Активность</span>
+            </div>
+            <div class="nav-item">
+                <img class="nav-icon" src="https://i.postimg.cc/fLj0VfZ0/IMG-1204.png" alt="Инвентарь">
+                <span class="nav-text">Инвентарь</span>
+            </div>
+            <div class="nav-item">
+                <img class="nav-icon" src="https://i.postimg.cc/bwjYJs6w/IMG-1201.png" alt="Профиль">
+                <span class="nav-text">Профиль</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Purchase Modal -->
+    <div class="purchase-modal" id="purchaseModal">
+        <div class="modal-overlay" onclick="closePurchaseModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closePurchaseModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-image" id="modalImage"></div>
+                <div class="modal-info">
+                    <h3 class="modal-title" id="modalTitle"></h3>
+                    <div class="modal-id" id="modalId"></div>
+                    <div class="modal-price" id="modalPrice"></div>
+                </div>
+                <button class="modal-buy-btn" id="modalBuyBtn">Купить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Methods Modal -->
+    <div class="payment-methods-modal" id="paymentMethodsModal">
+        <div class="modal-overlay" onclick="closePaymentMethodsModal()"></div>
+        <div class="payment-methods-modal-content">
+            <div class="modal-header">
+                <h3>Способы оплаты</h3>
+                <button class="modal-close" onclick="closePaymentMethodsModal()">×</button>
+            </div>
+            <div class="payment-methods-modal-body">
+                <div class="payment-methods-item-info">
+                    <div class="payment-methods-item-image" id="paymentMethodsItemImage"></div>
+                    <div class="payment-methods-item-name" id="paymentMethodsItemName"></div>
+                </div>
+                <div class="payment-methods-list" id="paymentMethodsList">
+                    <!-- Payment methods will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="payment-modal" id="paymentModal">
+        <div class="modal-overlay" onclick="closePaymentModal()"></div>
+        <div class="payment-modal-content">
+            <div class="modal-header">
+                <h3>Оплата</h3>
+                <button class="modal-close" onclick="closePaymentModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-info">
+                    <div class="payment-item-info">
+                        <div class="payment-item-image" id="paymentItemImage"></div>
+                        <div class="payment-item-details">
+                            <h4 id="paymentItemName"></h4>
+                            <div class="payment-item-price" id="paymentItemPrice"></div>
+                        </div>
+                    </div>
+
+                    <div class="payment-instructions" id="paymentInstructions">
+                        <!-- Payment instructions will be dynamically loaded here -->
+                    </div>
+
+                    <div class="payment-actions">
+                        <button class="payment-cancel-btn" onclick="closePaymentModal()">Отмена</button>
+                        <button class="payment-confirm-btn" onclick="confirmPayment()">Я оплатил</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory Modal -->
+    <div class="inventory-modal" id="inventoryModal">
+        <div class="modal-overlay" onclick="closeInventoryModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeInventoryModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-image" id="inventoryModalImage"></div>
+                <div class="modal-info">
+                    <h3 class="modal-title" id="inventoryModalTitle"></h3>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-action-btn withdraw-btn" onclick="withdrawItem()">Вывести</button>
+                    <button class="modal-action-btn transfer-btn" onclick="openTransferModal(currentInventoryItem)">Передача</button>
+                </div>
+                <div class="modal-details">
+                    <div class="detail-row">
+                        <span class="detail-label">ID подарка</span>
+                        <span class="detail-value" id="inventoryModalId">#0000</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Владелец</span>
+                        <span class="detail-value" id="inventoryModalOwner">UQDy...liDW</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Стоимость</span>
+                        <span class="detail-value" id="inventoryModalPrice"></span>
+                    </div>
+                    <div class="detail-row" id="commentRow" style="display: none;">
+                        <span class="detail-label">Комментарий</span>
+                        <span class="detail-value" id="inventoryModalComment"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Статус</span>
+                        <span class="detail-value status-rare">Редкий</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Admin Item Modal -->
+    <div class="admin-item-modal" id="adminItemModal">
+        <div class="modal-overlay" onclick="closeAdminItemModal()"></div>
+        <div class="admin-modal-content">
+            <div class="modal-header">
+                <h3 id="adminModalTitle">Добавить товар</h3>
+                <button class="modal-close" onclick="closeAdminItemModal()">×</button>
+            </div>
+            <div class="admin-modal-body">
+                <div class="admin-form">
+                    <div class="form-group">
+                        <label>Изображение (URL)</label>
+                        <input type="text" id="itemImage" placeholder="https://example.com/image.png">
+                    </div>
+                    <div class="form-group">
+                        <label>Название</label>
+                        <input type="text" id="itemName" placeholder="Название товара">
+                    </div>
+                    <div class="form-group">
+                        <label>Описание</label>
+                        <textarea id="itemDescription" placeholder="Описание товара"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Цены в разных валютах</label>
+                        <div class="currency-inputs">
+                            <div class="currency-input-group">
+                                <label>TON</label>
+                                <input type="number" id="itemPriceTON" placeholder="0.00" step="0.01">
+                            </div>
+                            <div class="currency-input-group">
+                                <label>Stars <img src="https://i.postimg.cc/3N3f5zhH/IMG-1243.png" style="width: 16px; height: 16px;" alt="Stars"></label>
+                                <input type="number" id="itemPriceStars" placeholder="0" step="1">
+                            </div>
+                            <div class="currency-input-group">
+                                <label>₽ Рубли</label>
+                                <input type="number" id="itemPriceRubles" placeholder="0" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>ID товара</label>
+                            <input type="number" id="itemId" placeholder="1000">
+                        </div>
+                        <div class="form-group">
+                            <label>Кол-во товаров</label>
+                            <input type="number" id="itemStock" placeholder="1" min="1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Количество штук</label>
+                            <input type="text" id="itemQuantity" placeholder="x1">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Мини-текст (NEW, TOP и т.д.)</label>
+                        <input type="text" id="itemTag" placeholder="NEW">
+                    </div>
+                    <div class="form-group">
+                        <label>Цвет градиента</label>
+                        <select id="itemTagColor">
+                            <option value="new">NEW (Зеленый)</option>
+                            <option value="top">TOP (Красный)</option>
+                            <option value="rare">RARE (Фиолетовый)</option>
+                            <option value="sale">SALE (Оранжевый)</option>
+                            <option value="hot">HOT (Розовый)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="itemStatus">Статус подарка</label>
+                            <select id="itemStatus">
+                                <option value="Редкий">Редкий</option>
+                                <option value="Ограниченно">Ограниченно</option>
+                                <option value="Эксклюзивный">Эксклюзивный</option>
+                                <option value="Легендарный">Легендарный</option>
+                                <option value="Обычный">Обычный</option>
+                                <option value="Премиум">Премиум</option>
+                                <option value="Коллекционный">Коллекционный</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemStatusColor">Цвет статуса</label>
+                            <select id="itemStatusColor">
+                                <option value="rare">Фиолетовый (Редкий)</option>
+                                <option value="limited">Оранжевый (Ограниченно)</option>
+                                <option value="exclusive">Розовый (Эксклюзивный)</option>
+                                <option value="legendary">Золотой (Легендарный)</option>
+                                <option value="common">Серый (Обычный)</option>
+                                <option value="premium">Синий (Премиум)</option>
+                                <option value="collectible">Красный (Коллекционный)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-modal-actions">
+                    <button class="admin-btn-secondary" onclick="closeAdminItemModal()">Отмена</button>
+                    <button class="admin-btn-primary" onclick="saveAdminItem()">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Up Stars Modal -->
+    <div class="topup-modal" id="topUpModal">
+        <div class="modal-overlay" onclick="closeTopUpModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Пополнение Stars</h3>
+                <button class="modal-close" onclick="closeTopUpModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="topup-info">
+                    <div class="topup-icon"><img src="https://i.postimg.cc/bNgy4WgD/IMG-1243.png" style="width: 48px; height: 48px;" alt="Stars"></div>
+                    <div class="topup-description">Введите количество Stars для пополнения</div>
+                </div>
+                <div class="topup-form">
+                    <div class="topup-field">
+                        <label for="topUpAmount">Количество Stars:</label>
+                        <input type="number" id="topUpAmount" placeholder="100" min="1" step="1">
+                    </div>
+                </div>
+                <div class="topup-actions">
+                    <button class="topup-cancel-btn" onclick="closeTopUpModal()">Отмена</button>
+                    <button class="topup-confirm-btn" onclick="proceedToTopUpPayment()">Пополнить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Up Payment Modal -->
+    <div class="topup-payment-modal" id="topUpPaymentModal">
+        <div class="modal-overlay" onclick="closeTopUpPaymentModal()"></div>
+        <div class="payment-modal-content">
+            <div class="modal-header">
+                <h3>Пополнение Stars</h3>
+                <button class="modal-close" onclick="closeTopUpPaymentModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-info">
+                    <div class="payment-item-info">
+                        <div class="payment-item-image"><img src="https://i.postimg.cc/bNgy4WgD/IMG-1243.png" style="width: 48px; height: 48px;" alt="Stars"></div>
+                        <div class="payment-item-details">
+                            <h4>Пополнение Stars</h4>
+                            <div class="payment-item-price" id="topUpPaymentPrice"></div>
+                        </div>
+                    </div>
+
+                    <div class="payment-instructions">
+                        <div class="payment-step">
+                            <div class="step-number">1</div>
+                            <div class="step-text">Отправьте <span id="topUpStarsAmount"></span> <img src="https://i.postimg.cc/3N3f5zhH/IMG-1243.png" style="width: 14px; height: 14px; vertical-align: middle;" alt="Stars"> Telegram Stars менеджеру обычным подарком:</div>
+                        </div>
+                        <div class="payment-contact">
+                            <div class="contact-label">Менеджер поддержки:</div>
+                            <div class="contact-info">
+                                <span>@WaveGift_support</span>
+                                <button class="contact-btn" onclick="openTelegramContact('@WaveGift_support')">Написать</button>
+                            </div>
+                        </div>
+                        <div class="payment-step">
+                            <div class="step-number">2</div>
+                            <div class="step-text">После отправки звезд обычным подарком нажмите кнопку "Я оплатил"</div>
+                        </div>
+                    </div>
+
+                    <div class="payment-actions">
+                        <button class="payment-cancel-btn" onclick="closeTopUpPaymentModal()">Отмена</button>
+                        <button class="payment-confirm-btn" onclick="confirmTopUpPayment()">Я оплатил</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transfer Modal -->
+    <div class="transfer-modal" id="transferModal">
+        <div class="modal-overlay" onclick="closeTransferModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Передача подарка</h3>
+                <span class="close-btn" onclick="closeTransferModal()">×</span>
+            </div>
+            <div class="modal-body">
+                <div class="transfer-item-info">
+                    <div class="transfer-item-image" id="transferItemImage">
+                        🎁
+                    </div>
+                    <div class="transfer-item-details">
+                        <h4 id="transferItemName">Подарок</h4>
+                        <div class="transfer-item-meta">
+                            <span id="transferItemId">#0000</span>
+                            <span id="transferItemPrice">0 TON</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="transfer-form">
+                    <div class="transfer-field">
+                        <label for="transferUserId">ID получателя (User ID):</label>
+                        <input type="number" id="transferUserId" placeholder="123456789" inputmode="numeric" min="1">
+                    </div>
+                    <div class="transfer-field">
+                        <label for="transferComment">Комментарий (по желанию):</label>
+                        <textarea id="transferComment" placeholder="Напишите комментарий"></textarea>
+                    </div>
+                </div>
+                <div class="transfer-actions">
+                    <button class="transfer-cancel-btn" onclick="closeTransferModal()">Отмена</button>
+                    <button class="transfer-send-btn" onclick="confirmTransfer()">Отправить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Channel Subscription Modal -->
+    <div class="channel-subscription-modal" id="channelSubscriptionModal">
+        <div class="modal-overlay" onclick="closeChannelModal()"></div>
+        <div class="channel-modal-content">
+            <div class="channel-modal-header">
+                <button class="channel-close-btn" onclick="closeChannelModal()">×</button>
+            </div>
+            <div class="channel-modal-body">
+                <div class="channel-info">
+                    <div class="channel-avatar">
+                        <img src="/group-avatar.jpg" alt="Channel Avatar">
+                    </div>
+                    <div class="channel-details">
+                        <h3>WaveGift News</h3>
+                        <p>@WaveGiftNew</p>
+                        <div class="channel-description">
+                            Подпишись на наш канал, чтобы быть в курсе всех новостей и обновлений!
+                        </div>
+                    </div>
+                </div>
+                <div class="channel-actions">
+                    <button class="subscribe-btn" onclick="subscribeToChannel()">
+                        Подписаться
+                    </button> <button class="maybe-later-btn" onclick="closeChannelModal()">
+                        Может быть позже
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
